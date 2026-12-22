@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { usesSheets } from "@/lib/calendars";
 import { MarianMark } from "./marks";
 
-export function SiteHeader({ current }: { current?: "schedule" | "about" }) {
+export function SiteHeader({ current }: { current?: "schedule" | "cell" }) {
+  const sheets = usesSheets();
   return (
     <header className="no-print sticky top-0 z-30 border-b border-gold-200/70 bg-cream/85 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
@@ -27,17 +29,19 @@ export function SiteHeader({ current }: { current?: "schedule" | "about" }) {
           >
             Schedule
           </Link>
+          {sheets ? null : (
+            <Link
+              href="/#community"
+              className="small-caps hidden rounded-full px-3 py-1.5 sm:block text-[11px] font-semibold text-marian-600 transition hover:bg-gold-100"
+            >
+              Community
+            </Link>
+          )}
           <Link
-            href="/#community"
-            className="small-caps hidden rounded-full px-3 py-1.5 sm:block text-[11px] font-semibold text-marian-600 transition hover:bg-gold-100"
-          >
-            Community
-          </Link>
-          <Link
-            href="/admin"
+            href={sheets ? "/cell" : "/admin"}
             className="small-caps rounded-full border border-gold-300/80 bg-white/70 px-3 py-1.5 text-[11px] font-semibold text-gold-700 transition hover:bg-gold-100"
           >
-            Admin
+            {sheets ? "Cell calendar" : "Admin"}
           </Link>
         </nav>
       </div>

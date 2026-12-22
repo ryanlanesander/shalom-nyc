@@ -62,9 +62,11 @@ export function EventCard({
 
       <div className="min-w-0 flex-1 pl-2">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span className="small-caps text-[12px] font-semibold text-gold-600">
-            {formatTimeRange(event)}
-          </span>
+          {formatTimeRange(event) ? (
+            <span className="small-caps text-[12px] font-semibold text-gold-600">
+              {formatTimeRange(event)}
+            </span>
+          ) : null}
           {event.location ? (
             <span className="inline-flex items-center gap-1 text-[12px] text-ink-soft">
               <PinIcon className="h-3 w-3 text-marian-400" />
@@ -73,7 +75,7 @@ export function EventCard({
           ) : null}
         </div>
 
-        <h3 className="display mt-0.5 truncate text-[19px] leading-tight font-medium text-marian-800">
+        <h3 className="display mt-0.5 line-clamp-2 text-[19px] leading-tight font-medium text-marian-800">
           {event.title}
         </h3>
 
@@ -114,17 +116,20 @@ export function EventChip({
   event,
   onSelect,
   showTime = true,
+  wrap = false,
 }: {
   event: CalendarEvent;
   onSelect: (event: CalendarEvent) => void;
   showTime?: boolean;
+  /** Let long titles run onto more lines instead of cutting them short. */
+  wrap?: boolean;
 }) {
   const accent = accentFor(event.ministries);
   return (
     <button
       type="button"
       onClick={() => onSelect(event)}
-      title={`${formatTimeRange(event)} · ${event.title}${event.location ? ` · ${event.location}` : ""}`}
+      title={[formatTimeRange(event), event.title, event.location].filter(Boolean).join(" · ")}
       className="flex w-full items-center gap-1.5 rounded-md border px-1.5 py-1 text-left text-[11px] leading-tight transition hover:shadow-sm"
       style={{
         backgroundColor: tint(accent, 0.08),
@@ -141,7 +146,7 @@ export function EventChip({
           {formatTimeRange(event).split(" – ")[0]}
         </span>
       ) : null}
-      <span className="truncate text-ink">{event.title}</span>
+      <span className={`min-w-0 text-ink ${wrap ? "line-clamp-4 break-words" : "truncate"}`}>{event.title}</span>
     </button>
   );
 }

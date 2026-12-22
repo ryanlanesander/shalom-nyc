@@ -13,7 +13,7 @@ import {
   parseISODate,
   weekDates,
 } from "@/lib/dates";
-import type { CalendarEvent } from "@/lib/types";
+import type { CalendarEvent, Tag } from "@/lib/types";
 import { MINISTRIES } from "@/lib/types";
 import { Sprig } from "@/components/marks";
 import { EventCard, EventChip } from "./EventCard";
@@ -27,6 +27,7 @@ export type ViewProps = {
   onOpenDay: (date: string) => void;
   showPeople?: boolean;
   onCreate?: (date: string) => void;
+  tags?: readonly Tag[];
 };
 
 function eventsOn(byDate: Map<string, CalendarEvent[]>, date: string): CalendarEvent[] {
@@ -147,7 +148,7 @@ export function WeekView({
               </button>
               <div className="flex-1 space-y-1">
                 {events.map((event) => (
-                  <EventChip key={event.id} event={event} onSelect={onSelect} />
+                  <EventChip key={event.id} event={event} onSelect={onSelect} wrap />
                 ))}
               </div>
               {onCreate ? (
@@ -300,22 +301,25 @@ export function MonthView({ anchor, today, byDate, onSelect, onOpenDay, onCreate
 
 /* --------------------------------- year -------------------------------- */
 
-export function YearView({ anchor, today, byDate, onOpenDay }: ViewProps) {
+export function YearView({ anchor, today, byDate, onOpenDay, tags = MINISTRIES }: ViewProps) {
   const { y } = parseISODate(anchor);
 
   const counts = new Map<string, number>();
   const ministryCounts = new Map<string, number>();
-  let total = 0;
+  const seen = new Set<number>();
   for (const [date, events] of byDate) {
     if (!date.startsWith(`${y}-`)) continue;
     counts.set(date, events.length);
-    total += events.length;
     for (const event of events) {
+      if (seen.has(event.id)) continue;
+      seen.add(event.id);
       for (const m of event.ministries) {
         ministryCounts.set(m, (ministryCounts.get(m) ?? 0) + 1);
       }
     }
   }
+
+  const total = seen.size;
 
   return (
     <div className="space-y-5">
@@ -324,7 +328,7 @@ export function YearView({ anchor, today, byDate, onOpenDay }: ViewProps) {
           {total} event{total === 1 ? "" : "s"} in {y}
         </span>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          {MINISTRIES.map((m) => (
+          {tags.map((m) => (
             <span key={m.id} className="inline-flex items-center gap-1.5 text-[12px] text-ink-soft">
               <span
                 className="h-2 w-2 rounded-full"

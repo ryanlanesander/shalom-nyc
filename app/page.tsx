@@ -1,11 +1,12 @@
+import { CalendarUnavailable, UndatedList } from "@/components/CalendarNotes";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { MarianMark, RayBurst, Sprig } from "@/components/marks";
 import { Schedule } from "@/components/schedule/Schedule";
 import { normalizeDate, normalizeView } from "@/lib/view";
-import { listAllEvents } from "@/lib/db";
+import { loadCommunityCalendar, usesSheets } from "@/lib/calendars";
 import { todayISO } from "@/lib/dates";
-import { MINISTRIES } from "@/lib/types";
+import { COMMUNITY_TAGS, MINISTRIES } from "@/lib/types";
 import { tint } from "@/lib/color";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +24,10 @@ export default async function HomePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const events = listAllEvents();
+  const sheets = usesSheets();
+  const calendar = sheets
+    ? await loadCommunityCalendar()
+    : { events: (await import("@/lib/db")).listAllEvents(), undated: [] };
   const today = todayISO();
 
   const view = normalizeView(typeof params.view === "string" ? params.view : undefined);
@@ -53,8 +57,9 @@ export default async function HomePage({
           </p>
 
           <p className="mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-ink-soft">
-            Everything the community is doing — Mass and music, the core team, the café on 82nd
-            Street, and the prayer group — kept on one calendar, so nobody has to ask twice.
+            {sheets
+              ? "Masses, prayer, retreats, outreach and celebrations: everything the community is doing, kept on one calendar."
+              : "Everything the community is doing — Mass and music, the core team, the café on 82nd Street, and the prayer group — kept on one calendar, so nobody has to ask twice."}
           </p>
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
@@ -64,12 +69,14 @@ export default async function HomePage({
             >
               See the schedule
             </a>
-            <a
-              href="#community"
-              className="small-caps rounded-full border border-gold-300 bg-white/70 px-5 py-2.5 text-[12px] font-semibold text-gold-700 transition hover:bg-white"
-            >
-              Our ministries
-            </a>
+            {sheets ? null : (
+              <a
+                href="#community"
+                className="small-caps rounded-full border border-gold-300 bg-white/70 px-5 py-2.5 text-[12px] font-semibold text-gold-700 transition hover:bg-white"
+              >
+                Our ministries
+              </a>
+            )}
           </div>
         </div>
       </section>
@@ -81,37 +88,53 @@ export default async function HomePage({
           <div className="gilded-rule flex-1" />
         </div>
 
-        <Schedule events={events} initialView={view} initialDate={date} today={today} />
+        {calendar ? (
+          <>
+            <Schedule
+              events={calendar.events}
+              tags={sheets ? COMMUNITY_TAGS : undefined}
+              tagsLabel={sheets ? "Teams" : undefined}
+              initialView={view}
+              initialDate={date}
+              today={today}
+            />
+            <UndatedList items={calendar.undated} today={today} />
+          </>
+        ) : (
+          <CalendarUnavailable />
+        )}
       </main>
 
-      <section id="community" className="border-t border-gold-200/70 bg-vellum/50">
-        <div className="mx-auto max-w-6xl px-5 py-12">
-          <h2 className="display text-[24px] font-medium text-marian-800">Our ministries</h2>
-          <p className="mt-1 max-w-2xl text-[14px] text-ink-soft">
-            Four works, one community. Every event on the calendar belongs to one of them.
-          </p>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {MINISTRIES.map((m) => (
-              <div
-                key={m.id}
-                className="rounded-xl border bg-white/70 p-5 shadow-vault"
-                style={{ borderColor: tint(m.accent, 0.28) }}
-              >
-                <span
-                  className="mb-3 block h-1 w-10 rounded-full"
-                  style={{ backgroundColor: m.accent }}
-                />
-                <h3 className="display text-[19px] font-medium" style={{ color: m.accent }}>
-                  {m.label}
-                </h3>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-ink-soft">
-                  {MINISTRY_BLURBS[m.id]}
-                </p>
-              </div>
-            ))}
+      {sheets ? null : (
+        <section id="community" className="border-t border-gold-200/70 bg-vellum/50">
+          <div className="mx-auto max-w-6xl px-5 py-12">
+            <h2 className="display text-[24px] font-medium text-marian-800">Our ministries</h2>
+            <p className="mt-1 max-w-2xl text-[14px] text-ink-soft">
+              Four works, one community. Every event on the calendar belongs to one of them.
+            </p>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {MINISTRIES.map((m) => (
+                <div
+                  key={m.id}
+                  className="rounded-xl border bg-white/70 p-5 shadow-vault"
+                  style={{ borderColor: tint(m.accent, 0.28) }}
+                >
+                  <span
+                    className="mb-3 block h-1 w-10 rounded-full"
+                    style={{ backgroundColor: m.accent }}
+                  />
+                  <h3 className="display text-[19px] font-medium" style={{ color: m.accent }}>
+                    {m.label}
+                  </h3>
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-ink-soft">
+                    {MINISTRY_BLURBS[m.id]}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <SiteFooter />
     </div>
