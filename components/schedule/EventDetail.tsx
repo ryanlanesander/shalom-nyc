@@ -49,13 +49,15 @@ export function EventDetail({
             </h2>
 
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-ink-soft">
-              <span className="inline-flex items-center gap-1.5">
-                <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-marian-400" fill="none" aria-hidden="true">
-                  <circle cx="8" cy="8" r="6.2" stroke="currentColor" strokeWidth="1.2" />
-                  <path d="M8 4.6V8l2.4 1.6" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-                </svg>
-                {formatTimeRange(event)}
-              </span>
+              {formatTimeRange(event) ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-marian-400" fill="none" aria-hidden="true">
+                    <circle cx="8" cy="8" r="6.2" stroke="currentColor" strokeWidth="1.2" />
+                    <path d="M8 4.6V8l2.4 1.6" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+                  </svg>
+                  {formatTimeRange(event)}
+                </span>
+              ) : null}
               {event.location ? (
                 <span className="inline-flex items-center gap-1.5">
                   <PinIcon className="h-3.5 w-3.5 text-marian-400" />

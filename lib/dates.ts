@@ -220,6 +220,7 @@ export function formatTime(stamp: string | null | undefined): string {
 }
 
 export function formatTimeRange(event: CalendarEvent): string {
+  if (event.timeLabel !== undefined) return event.timeLabel;
   if (event.allDay) return "All day";
   const start = formatTime(event.startsAt);
   const end = event.endsAt ? formatTime(event.endsAt) : "";
@@ -270,10 +271,16 @@ export function compareEvents(a: CalendarEvent, b: CalendarEvent): number {
 export function groupByDate(events: CalendarEvent[]): Map<string, CalendarEvent[]> {
   const map = new Map<string, CalendarEvent[]>();
   for (const event of events) {
-    const key = eventDate(event);
-    const list = map.get(key);
-    if (list) list.push(event);
-    else map.set(key, [event]);
+    const first = eventDate(event);
+    // All-day events that run over several days appear on each of them.
+    const last = event.allDay && event.endsAt ? event.endsAt.slice(0, 10) : first;
+    let key = first;
+    do {
+      const list = map.get(key);
+      if (list) list.push(event);
+      else map.set(key, [event]);
+      key = addDays(key, 1);
+    } while (key <= last);
   }
   for (const list of map.values()) list.sort(compareEvents);
   return map;

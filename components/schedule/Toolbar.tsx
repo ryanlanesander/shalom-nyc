@@ -1,7 +1,7 @@
 "use client";
 
 import { headingForView } from "@/lib/dates";
-import type { ViewMode } from "@/lib/types";
+import type { Tag, ViewMode } from "@/lib/types";
 import { MINISTRIES } from "@/lib/types";
 import { tint } from "@/lib/color";
 
@@ -21,6 +21,8 @@ export function Toolbar({
   filters,
   onToggleFilter,
   actions,
+  tags = MINISTRIES,
+  tagsLabel = "Ministries",
 }: {
   view: ViewMode;
   anchor: string;
@@ -30,6 +32,8 @@ export function Toolbar({
   filters: string[];
   onToggleFilter: (id: string) => void;
   actions?: React.ReactNode;
+  tags?: readonly Tag[];
+  tagsLabel?: string;
 }) {
   return (
     <div className="no-print space-y-3">
@@ -93,8 +97,8 @@ export function Toolbar({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="small-caps text-[11px] font-semibold text-ink-soft/80">Ministries</span>
-        {MINISTRIES.map((m) => {
+        <span className="small-caps text-[11px] font-semibold text-ink-soft/80">{tagsLabel}</span>
+        {tags.map((m) => {
           const active = filters.length === 0 || filters.includes(m.id);
           return (
             <button

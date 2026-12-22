@@ -5,10 +5,33 @@ export const MINISTRIES = [
   { id: "prayer_group", label: "Prayer Group", accent: "#4f5e3e" },
 ] as const;
 
+export type Tag = { readonly id: string; readonly label: string; readonly accent: string };
+
+/** Teams named in the community's Google Sheet, grouped for the filter row. */
+export const COMMUNITY_TAGS: readonly Tag[] = [
+  { id: "liturgy", label: "Mass & Liturgy", accent: "#3d6ea0" },
+  { id: "vocational", label: "Vocational", accent: "#7a4f86" },
+  { id: "friends_in_need", label: "Friends in Need", accent: "#b65540" },
+  { id: "kerygma", label: "Kerygma", accent: "#a2762a" },
+  { id: "shepherdship", label: "Shepherdship", accent: "#4f5e3e" },
+  { id: "liss", label: "LISS", accent: "#2f7a78" },
+  { id: "apostolic", label: "Apostolic", accent: "#8f3f5b" },
+  { id: "life_covenant", label: "Life & Covenant", accent: "#56599b" },
+  { id: "mission", label: "Region & Mission", accent: "#6b6257" },
+  { id: "holiday", label: "Holidays", accent: "#93702f" },
+];
+
+export const CELL_TAGS: readonly Tag[] = [
+  { id: "commitment", label: "Commitments", accent: "#3d6ea0" },
+  { id: "information", label: "Information", accent: "#a2762a" },
+];
+
+const ALL_TAGS: readonly Tag[] = [...MINISTRIES, ...COMMUNITY_TAGS, ...CELL_TAGS];
+
 export type MinistryId = (typeof MINISTRIES)[number]["id"];
 
 export function ministry(id: string) {
-  return MINISTRIES.find((m) => m.id === id) ?? null;
+  return ALL_TAGS.find((m) => m.id === id) ?? null;
 }
 
 export function ministryLabel(id: string) {
@@ -44,6 +67,8 @@ export type CalendarEvent = {
   startsAt: string;
   endsAt: string | null;
   allDay: boolean;
+  /** Replaces the computed time when present; empty means no time is known. */
+  timeLabel?: string;
   heroImage: string | null;
   cardImage: string | null;
   ministries: string[];

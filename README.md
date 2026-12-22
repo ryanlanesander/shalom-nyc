@@ -5,6 +5,32 @@ and an admin mode behind it for the people who keep that calendar.
 
 Built with Next.js (App Router), TypeScript, Tailwind CSS v4 and SQLite.
 
+## Two ways to run it
+
+**With Google Sheets (how the live site runs).** The community's own planning
+spreadsheets are the calendar. `/` shows the community calendar to everyone and
+`/cell` shows the cell calendar to anyone with its password. Edit the sheet and
+the site follows within about five minutes. Admin mode is off in this setup.
+Everything is configured by environment variables, which stay out of this
+public repository:
+
+| Variable | What it is |
+| --- | --- |
+| `COMMUNITY_SHEET_CSV_URL` | CSV export address of the community sheet; setting it turns this mode on |
+| `CELL_SHEET_CSV_URL` | CSV export address of the cell sheet |
+| `CELL_PASSWORD` | the password for `/cell`; changing it signs everyone out |
+| `CELL_SESSION_SECRET` | a long random string that signs the `/cell` cookie |
+
+The CSV address of a sheet is
+`https://docs.google.com/spreadsheets/d/<sheet id>/export?format=csv` (its first
+tab), and the sheet must be readable by anyone with the link. The community
+sheet's status column is used to leave out cancelled and postponed events; its
+review columns are never read. `lib/sheets.ts` holds the reading rules and
+`npm test` checks them.
+
+**With the built-in database.** Leave `COMMUNITY_SHEET_CSV_URL` unset and the
+site runs on SQLite with the admin mode described below.
+
 ## Running it
 
 ```bash
@@ -88,4 +114,5 @@ with scrypt. Every mutating API route requires that session.
 Any Node host that gives you a writable disk will do — `data/shalom.db` and
 `public/uploads/` both need to persist between deploys, so point `DATABASE_PATH`
 at a volume. On a platform with an ephemeral filesystem (Vercel and friends),
-swap `lib/db.ts` for a hosted database; it is the only file that talks to SQLite.
+use Google Sheets as the calendar, or swap `lib/db.ts` for a hosted database; it is
+the only file that talks to SQLite.

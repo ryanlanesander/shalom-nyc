@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { CalendarEvent, ViewMode } from "@/lib/types";
+import type { CalendarEvent, Tag, ViewMode } from "@/lib/types";
 import { DayView, MonthView, WeekView, YearView } from "./views";
 import { EventDetail } from "./EventDetail";
 import { Toolbar } from "./Toolbar";
@@ -12,11 +12,15 @@ export function Schedule({
   initialView,
   initialDate,
   today,
+  tags,
+  tagsLabel,
 }: {
   events: CalendarEvent[];
   initialView: ViewMode;
   initialDate: string;
   today: string;
+  tags?: readonly Tag[];
+  tagsLabel?: string;
 }) {
   const schedule = useSchedule(events, { view: initialView, date: initialDate, today });
   const [selected, setSelected] = useState<CalendarEvent | null>(null);
@@ -27,6 +31,7 @@ export function Schedule({
     byDate: schedule.byDate,
     onSelect: setSelected,
     onOpenDay: schedule.onOpenDay,
+    tags,
   };
 
   return (
@@ -39,6 +44,8 @@ export function Schedule({
         onToday={schedule.onToday}
         filters={schedule.filters}
         onToggleFilter={schedule.onToggleFilter}
+        tags={tags}
+        tagsLabel={tagsLabel}
       />
 
       {schedule.view === "day" ? <DayView {...viewProps} /> : null}
